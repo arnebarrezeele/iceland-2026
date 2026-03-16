@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Iceland 2026">
+<meta name="theme-color" content="#080f1e">
+<title>Iceland 2026</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgcng9IjQwIiBmaWxsPSIjMGExNjI4Ii8+PHRleHQgeD0iOTAiIHk9IjEwNSIgZm9udC1zaXplPSI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiPvCfh67wn4e4PC90ZXh0Pjwvc3ZnPg==">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#080f1e;--card:rgba(255,255,255,0.04);--border:rgba(100,181,246,0.08);--text:#d0ddf0;--text2:#b0c7de;--muted:#5a7a9e;--dim:#4a6d94;--accent:#64b5f6;--accent2:#90caf9;--green:#4ade80;--amber:#f59e0b;--red:#ef4444;--cyan:#38bdf8;--safe:env(safe-area-inset-bottom,8px)}
+html,body{background:var(--bg);color:var(--text);font-family:'DM Sans','Segoe UI',system-ui,sans-serif;overflow-x:hidden;min-height:100vh;min-height:100dvh}
+body{padding-bottom:72px}
+.aurora{position:fixed;top:0;left:0;right:0;height:40vh;background:radial-gradient(ellipse 120% 50% at 30% 0%,rgba(34,197,94,0.06) 0%,transparent 60%),radial-gradient(ellipse 80% 40% at 70% 10%,rgba(56,189,248,0.04) 0%,transparent 50%);pointer-events:none;z-index:0}
+.content{position:relative;z-index:1;max-width:480px;margin:0 auto}
+
+/* Header */
+.header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--bg) 70%,transparent);padding:14px 18px 8px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:800;background:linear-gradient(135deg,#e0e8f5,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.live-btn{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:10px;color:#f87171;font-weight:700;font-family:inherit;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* Bottom nav */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:50;background:rgba(8,15,30,0.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding:6px 0 var(--safe)}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:none;background:none;cursor:pointer;font-size:10px;font-weight:600;font-family:inherit;transition:color .2s}
+.nav button .ico{font-size:20px}
+.nav button.active{color:var(--accent)}
+.nav button:not(.active){color:#3a5070}
+
+/* Cards */
+.card{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--border);margin-bottom:10px}
+.card-title{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;font-weight:700}
+.pill{display:inline-block;font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600}
+.pill-green{background:rgba(74,222,128,.12);color:var(--green)}
+.pill-amber{background:rgba(245,158,11,.12);color:var(--amber)}
+.pill-cyan{background:rgba(56,189,248,.12);color:var(--cyan)}
+.pill-red{background:rgba(239,68,68,.12);color:var(--red)}
+
+/* General */
+.page{padding:0 16px;display:none}
+.page.active{display:block}
+.section-title{font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:700;color:#e0e8f5;margin:4px 0 14px}
+.back-btn{background:none;border:none;color:var(--accent);font-size:13px;cursor:pointer;padding:8px 0;font-family:inherit;font-weight:500}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(100,181,246,0.05)}
+.row:last-child{border-bottom:none}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stat-box{background:var(--card);border-radius:12px;padding:12px;border:1px solid var(--border)}
+.stat-label{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px}
+.stat-value{font-size:20px;font-weight:700;color:#e0e8f5;margin-top:2px}
+.stat-sub{font-size:11px;color:var(--muted)}
+.tip-line{font-size:12px;color:#90a7c4;line-height:1.6;padding:5px 0 5px 10px;border-left:2px solid rgba(100,181,246,0.15);margin-bottom:4px}
+.day-btn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;color:inherit;transition:border-color .2s}
+.day-btn:active{border-color:rgba(100,181,246,0.3)}
+.day-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.timeline-slot{padding:10px 0;border-bottom:1px solid rgba(100,181,246,0.05)}
+.timeline-slot:last-child{border-bottom:none}
+.timeline-label{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.timeline-label span:last-child{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;font-weight:700}
+.timeline-content{font-size:13px;line-height:1.65;color:var(--text2);padding-left:20px}
+.nav-row{display:flex;justify-content:space-between;margin-top:14px;gap:8px}
+.nav-day{background:rgba(100,181,246,0.08);border-radius:8px;padding:8px 14px;border:1px solid rgba(100,181,246,0.15);color:var(--accent);font-size:13px;cursor:pointer;font-family:inherit;font-weight:500}
+.source-btn{flex:1;min-width:90px;padding:10px 6px;border-radius:10px;cursor:pointer;text-align:center;font-family:inherit;border:1px solid var(--border);background:var(--card);color:var(--muted);transition:all .2s}
+.source-btn.active{background:rgba(100,181,246,0.1);border-color:rgba(100,181,246,0.3);color:var(--accent)}
+.iframe-wrap{border-radius:14px;overflow:hidden;border:1px solid rgba(100,181,246,0.15);background:#111827;margin-bottom:12px}
+.iframe-bar{padding:10px 14px;background:rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:space-between}
+.iframe-bar a{font-size:11px;color:var(--accent);text-decoration:none}
+.iframe-wrap iframe{width:100%;height:500px;border:none;background:#fff}
+.road-dot{width:8px;height:8px;border-radius:4px;flex-shrink:0}
+.weather-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.weather-card{min-width:100px;background:rgba(56,189,248,0.06);border-radius:10px;padding:10px 12px;text-align:center;border:1px solid rgba(56,189,248,0.1);flex-shrink:0}
+.bar-track{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#1e88e5,var(--accent));border-radius:3px}
+.sub-tabs{display:flex;gap:4px;margin-bottom:12px}
+.sub-tab{flex:1;padding:8px 4px;border:none;border-radius:8px;cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;background:transparent;color:#3a5070;transition:all .2s}
+.sub-tab.active{background:rgba(100,181,246,0.15);color:var(--accent2)}
+.note-box{border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6}
+.note-green{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);color:#86efac}
+.note-amber{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:#fbbf24}
+.hidden{display:none!important}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.list-dot{font-size:11px;color:#7e9cc7;padding:1px 0}
+@media(max-width:380px){.stat-value{font-size:17px}.section-title{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+<div class="content">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">🇮🇸 Iceland 2026</div>
+    <button class="live-btn" onclick="go('live','traffic','https://safe.is')">⚠️ LIVE</button>
+  </div>
+
+  <!-- ═══ HOME ═══ -->
+  <div id="p-home" class="page active">
+    <div style="text-align:center;padding:8px 0 18px">
+      <div style="font-size:11px;letter-spacing:4px;color:var(--dim);text-transform:uppercase;font-weight:600">29 maart — 9 april 2026</div>
+      <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:38px;font-weight:800;margin:4px 0;background:linear-gradient(135deg,#e0e8f5 0%,#90caf9 50%,#64b5f6 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Iceland</h1>
+      <div style="font-size:13px;color:var(--muted)">4 reizigers · 12 dagen · ringweg + Snæfellsnes</div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-label">Totaal</div><div class="stat-value">€5.740</div><div class="stat-sub">€1.435 pp</div></div>
+      <div class="stat-box"><div class="stat-label">Auto</div><div class="stat-value">Kia Sorento</div><div class="stat-sub">Northbound · KEF</div></div>
+      <div class="stat-box"><div class="stat-label">Nachten</div><div class="stat-value">11</div><div class="stat-sub">7 locaties</div></div>
+      <div class="stat-box"><div class="stat-label">Valuta</div><div class="stat-value">ISK</div><div class="stat-sub">1000 ISK ≈ €6,70</div></div>
+    </div>
+    <!-- Weather -->
+    <div class="card"><div class="card-title" style="color:var(--cyan)">🌡️ Weer IJsland — verwachting eind maart</div>
+      <div class="weather-scroll" id="weather-scroll"></div>
+      <div style="font-size:10px;color:#3a5070;margin-top:8px;text-align:center">Maart/april: 0°C tot 5°C · wind is de echte vijand</div>
+    </div>
+    <!-- Traffic quick links -->
+    <div class="card"><div class="card-title" style="color:var(--amber)">⚠️ Verkeers- & weginfo</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:10px">Check elke ochtend de wegcondities vóór vertrek.</div>
+      <div id="traffic-links"></div>
+    </div>
+    <!-- Route preview -->
+    <div class="card"><div class="card-title">📍 Route overzicht</div><div id="route-preview"></div></div>
+  </div>
+
+  <!-- ═══ DAYS ═══ -->
+  <div id="p-days" class="page">
+    <div id="days-list"><h2 class="section-title">Dag per dag</h2><div id="days-buttons"></div></div>
+    <div id="day-detail" class="hidden"></div>
+  </div>
+
+  <!-- ═══ LIVE ═══ -->
+  <div id="p-live" class="page">
+    <h2 class="section-title">Live Info</h2>
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="setLive('weather')">🌡️ Weer</button>
+      <button class="sub-tab" onclick="setLive('traffic')">🚗 Wegen</button>
+      <button class="sub-tab" onclick="setLive('apps')">📱 Apps</button>
+    </div>
+    <div id="live-weather"></div>
+    <div id="live-traffic" class="hidden"></div>
+    <div id="live-apps" class="hidden"></div>
+  </div>
+
+  <!-- ═══ COSTS ═══ -->
+  <div id="p-costs" class="page">
+    <div style="text-align:center;padding:8px 0 16px">
+      <div style="font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:2px">Totale kost</div>
+      <div style="font-family:'Playfair Display',Georgia,serif;font-size:42px;font-weight:800;color:#e0e8f5">€5.740</div>
+      <div style="font-size:16px;color:var(--accent);font-weight:600">€1.435 per persoon</div>
+    </div>
+    <div id="costs-bars" class="card"><div class="card-title">💰 Verdeling</div></div>
+    <div id="costs-stays" class="card"><div class="card-title">🏠 Overnachtingen</div></div>
+  </div>
+
+  <!-- ═══ TIPS ═══ -->
+  <div id="p-tips" class="page">
+    <h2 class="section-title">Praktisch</h2>
+    <div id="tips-content"></div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="nav" id="main-nav">
+  <button class="active" onclick="go('home')"><span class="ico">🏠</span><span>Home</span></button>
+  <button onclick="go('days')"><span class="ico">📅</span><span>Dagen</span></button>
+  <button onclick="go('live')"><span class="ico">📡</span><span>Live</span></button>
+  <button onclick="go('costs')"><span class="ico">💰</span><span>Kosten</span></button>
+  <button onclick="go('tips')"><span class="ico">💡</span><span>Tips</span></button>
+</div>
+
+<script>
+// ── DATA ──
+const D=[
+{d:1,dt:"Zo 29 mrt",r:"Reykjavik",i:"✈️",c:"#4A90D9",s:"Kex Hostel",pr:"€220",w:"Marij",pd:1,dr:"1h",fu:"REYKJAVIK",am:"Vertrek BXL 13h50",pm:"Aankomst Keflavík 15h10 — huurauto ophalen",ev:"Reykjavik discovery & shoppen",fd:"Restaurant Reykjavik",tips:["Frederikson Ale House — gezellige pub","Krónan & Bonus goedkoopste supers","Duty Free alcohol op luchthaven!"],n:null},
+{d:2,dt:"Ma 30 mrt",r:"Golden Circle",i:"🥾",c:"#3B7DD8",s:"Héradsskólinn Guesthouse",pr:"€232",w:"Mel",pd:0,dr:"1,5h",fu:"HVOLSVÖLLUR",am:"P1 Þingvellir hike (2u): Hakið → Almannagjá → Öxarárfoss → Þingvallavatn",pm:"Brúarfoss → Strokkur Geysir → Gullfoss waterval",ev:"Terug naar Laugarvatn",fd:"€18,80pp ontbijt / pizza €20",tips:["Brúarfoss: official parking = 20min walk","Lindin Bistro of Efstidalur (zelfgemaakt ijs)"],n:"💡 Reykjadalur Hot Spring past hier beter dan dag 11"},
+{d:3,dt:"Di 31 mrt",r:"Golden Circle → Vík",i:"🤿",c:"#2E6BC7",s:"Guesthouse Reynir",pr:"€249",w:"Marij",pd:0,dr:"diverse stops",fu:"VÍK",am:"Snorkelen Silfra (terug 12u)",pm:"Kerið Krater → Seljalandsfoss → Skógafoss → Vík",ev:"Vík verkennen",fd:"Pasta pesto (keukentje)",tips:["Check-in 16:00-20:00","Vliegtuigwrak skippen — 2u extra"],n:null},
+{d:4,dt:"Wo 1 apr",r:"Skaftafell area",i:"🏔️",c:"#1F5AB5",s:"Glampinghut",pr:"€232",w:"Mel",pd:0,dr:"1h",fu:"KIRKJUBÆJARKLAUSTUR",am:"Víkurfjara Black Sand Beach",pm:"Fjaðrárgljúfur canyon hike",ev:"Sauna, schaken, koken — sneeuwengels!",fd:"Ravioli (keukentje)",tips:["Weg 206 kan modderig zijn in april"],n:"💡 Welkome rustdag — houd het relaxed"},
+{d:5,dt:"Do 2 apr",r:"Skaftafell → Höfn",i:"🧊",c:"#1A4FA8",s:"Höfn Inn Guesthouse",pr:"€244",w:"Mel",pd:0,dr:"2u",fu:"HÖFN",am:"8u vertrek → 10u15 Ice Cave Tour (3u)",pm:"13u Diamond Beach → 14u Surprise Mel",ev:"Höfn kreefthoofdstad",fd:"Langoustines bij Pakkhús!",tips:["€140pp Ice Cave","Bevestigingsmail bij Marij"],n:null},
+{d:6,dt:"Vr 3 apr",r:"Oost → Akureyri",i:"🚗",c:"#15449B",s:"Aurora Vacation Homes",pr:"€472 (2n)",w:"Mel",pd:1,dr:"~8-9u",fu:"AKUREYRI (OB)",am:"Stop Stokksnes",pm:"Lange drive: Hengifoss → optie Mývatn",ev:"Forest Lagoon (6.900 ISK)",fd:"Kip curry (keuken)",tips:["Öxi-pas (939) vaak dicht in april!","Realistisch 8-9u onderweg"],n:"⚠️ Zwaarste rijdag — check road.is!"},
+{d:7,dt:"Za 4 apr",r:"Noord-IJsland",i:"🐋",c:"#0F3A8E",s:"Aurora Vacation Homes",pr:"(incl.)",w:"—",pd:1,dr:"—",fu:"—",am:"Walvissen Húsavík?",pm:"Akureyri verkennen",ev:"Noorderlicht watch",fd:"Pasta arrabiata",tips:["Götubarinn bar — antieke piano's","Húsavík 45 min, North Sailing"],n:"💡 Slaap buiten stad = minder lichtvervuiling"},
+{d:8,dt:"Zo 5 apr",r:"Noord → Snæfellsnes",i:"🌋",c:"#0A2F80",s:"Nonhöll Country Cottage",pr:"€810 (3n)",w:"Arne",pd:1,dr:"5-6h",fu:"BLÖNDUS/BORGARNES",am:"Akureyri chill",pm:"Lange drive naar Snæfellsnes",ev:"Hike Arnarstapi",fd:"Hot dogs",tips:["Check-in 16:00","Vertrek vroeg!"],n:null},
+{d:9,dt:"Ma 6 apr",r:"Snæfellsnes",i:"⛵",c:"#072673",s:"Nonhöll Country Cottage",pr:"(incl.)",w:"—",pd:1,dr:"—",fu:"—",am:"Snæfellsnes verkennen",pm:"Zeilboot orka's (Láki Tours?)",ev:"Relaxen",fd:"Koken in cottage",tips:["Búðakirkja (Black Church)","Dagverðará verlaten boerderij","Bjarnarhöfn Shark Museum"],n:null},
+{d:10,dt:"Di 7 apr",r:"Snæfellsnes",i:"🏞️",c:"#041D66",s:"Nonhöll Country Cottage",pr:"(incl.)",w:"—",pd:1,dr:"—",fu:"—",am:"Snæfellsjökull NP hike",pm:"Arnarstapi–Hellnar coastal walk",ev:"Noorderlicht watch",fd:"Ravioli",tips:["Kirkjufell (GoT locatie!)","Lóndrangar, Saxhóll crater","Grundarfoss Waterfall"],n:null},
+{d:11,dt:"Wo 8 apr",r:"Snæfellsnes → Reykjavik",i:"♨️",c:"#031959",s:"Kex Hostel",pr:"€220",w:"Marij",pd:1,dr:"2h",fu:"—",am:"Easy morning",pm:"Terugrit — optie Reykjadalur Hot Spring",ev:"Reykjavik Last Supper!",fd:"Restaurant Reykjavik",tips:["Reykjadalur = gratis, 45 min hike"],n:null},
+{d:12,dt:"Do 9 apr",r:"Home",i:"🏠",c:"#021040",s:"—",pr:"—",w:"—",pd:0,dr:"—",fu:"—",am:"Departure 7h35",pm:"Aankomst BXL 12h55",ev:"Home sweet home",fd:"—",tips:[],n:null}
+];
+
+const WX=[
+{name:"Reykjavik",t:0,cond:"Bewolkt",wind:"10-15 m/s",ico:"☁️"},
+{name:"Vík",t:2,cond:"Bewolkt",wind:"8-12 m/s",ico:"☁️"},
+{name:"Akureyri",t:-3,cond:"Lichte sneeuw",wind:"5-10 m/s",ico:"🌨️"},
+{name:"Höfn",t:1,cond:"Wisselvallig",wind:"12-18 m/s",ico:"🌬️"},
+{name:"Snæfellsnes",t:-1,cond:"Wisselvallig",wind:"8-15 m/s",ico:"🌤️"}
+];
+
+const COSTS=[
+{item:"Vliegtuig",amt:1585,ico:"✈️"},
+{item:"Overnachtingen",amt:2679,ico:"🏠"},
+{item:"Huurauto",amt:883,ico:"🚗"},
+{item:"Ice Cave Tour",amt:593,ico:"🧊"}
+];
+
+const STAYS=[
+{n:"Kex Hostel (Reykjavik)",nt:"2n",p:"€440",w:"Marij",pd:1},
+{n:"Héradsskólinn (Laugarvatn)",nt:"1n",p:"€232",w:"Mel",pd:0},
+{n:"Guesthouse Reynir (Vík)",nt:"1n",p:"€249",w:"Marij",pd:0},
+{n:"Glampinghut (Kirkjubæjarklaustur)",nt:"1n",p:"€232",w:"Mel",pd:0},
+{n:"Höfn Inn Guesthouse",nt:"1n",p:"€244",w:"Mel",pd:0},
+{n:"Aurora Homes (Akureyri)",nt:"2n",p:"€472",w:"Mel",pd:1},
+{n:"Nonhöll Cottage (Arnarstapi)",nt:"3n",p:"€810",w:"Arne",pd:1}
+];
+
+const SRCS=[
+{url:"https://safe.is",name:"Safe.is",ico:"🛡️",col:"#ef4444",desc:"Waarschuwingen"},
+{url:"https://umferdin.is/en",name:"Umferdin.is",ico:"🚗",col:"#f59e0b",desc:"Verkeer"},
+{url:"https://vedur.is",name:"Vedur.is",ico:"🌤️",col:"#38bdf8",desc:"Weer"}
+];
+
+const ROADS=[
+{road:"Weg 939 (Öxi-pas)",status:"Vaak DICHT in april",risk:"high"},
+{road:"Ringweg (Route 1)",status:"Meestal open",risk:"low"},
+{road:"Road 54 & 55 (Snæfellsnes)",status:"Normaal open mrt/apr",risk:"low"},
+{road:"F-roads (Highland)",status:"GESLOTEN tot juni/juli",risk:"high"},
+{road:"Weg 206 (Fjaðrárgljúfur)",status:"Mogelijk modderig",risk:"med"}
+];
+
+let curTab='home', curSrc=null;
+
+function $(id){return document.getElementById(id)}
+function h(s){const d=document.createElement('div');d.innerHTML=s;return d.firstElementChild||d}
+
+// ── NAV ──
+function go(tab, subTab, src){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $('p-'+tab).classList.add('active');
+  document.querySelectorAll('.nav button').forEach((b,i)=>{
+    b.classList.toggle('active',['home','days','live','costs','tips'][i]===tab);
+  });
+  curTab=tab;
+  if(tab==='days'){$('days-list').classList.remove('hidden');$('day-detail').classList.add('hidden')}
+  if(tab==='live'&&subTab) setLive(subTab);
+  if(src) {curSrc=src; renderTrafficIframe()}
+  window.scrollTo(0,0);
+}
+
+// ── RENDER HOME ──
+function renderHome(){
+  // Weather
+  const ws=$('weather-scroll');
+  ws.innerHTML=WX.map(w=>`<div class="weather-card"><div style="font-size:22px">${w.ico}</div><div style="font-size:12px;font-weight:600;color:#e0e8f5;margin-top:2px">${w.name}</div><div style="font-size:20px;font-weight:800;color:var(--cyan)">${w.t}°C</div><div style="font-size:10px;color:var(--muted)">${w.cond}</div><div style="font-size:9px;color:var(--dim)">💨 ${w.wind}</div></div>`).join('');
+
+  // Traffic links
+  $('traffic-links').innerHTML=SRCS.map(s=>`<button onclick="go('live','traffic','${s.url}')" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin-bottom:6px;background:var(--card);border:1px solid ${s.col}30;border-radius:10px;cursor:pointer;text-align:left;font-family:inherit;color:inherit"><div style="width:36px;height:36px;border-radius:8px;background:${s.col}18;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${s.ico}</div><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#e0e8f5">${s.name}</div><div style="font-size:11px;color:var(--muted)">${s.desc}</div></div><div style="color:${s.col};font-size:18px">→</div></button>`).join('');
+
+  // Route
+  $('route-preview').innerHTML=D.map((d,i)=>`<button onclick="go('days');showDay(${d.d})" style="display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border:none;border-bottom:${i<11?'1px solid rgba(100,181,246,0.05)':'none'};background:none;cursor:pointer;text-align:left;font-family:inherit;color:inherit"><div style="width:30px;height:30px;border-radius:8px;background:${d.c};display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${d.i}</div><div style="flex:1;min-width:0"><span style="font-size:13px;font-weight:600">${d.r}</span><span style="font-size:10px;color:var(--dim);margin-left:6px">${d.dt}</span></div>${d.n?`<span style="font-size:9px;color:${d.n.includes('⚠️')?'var(--amber)':'var(--green)'}">●</span>`:''}<span style="color:#3a5070;font-size:14px">›</span></button>`).join('');
+}
+
+// ── RENDER DAYS ──
+function renderDays(){
+  $('days-buttons').innerHTML=D.map(d=>`<button class="day-btn" onclick="showDay(${d.d})"><div class="day-icon" style="background:linear-gradient(135deg,${d.c},${d.c}bb)">${d.i}</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">Dag ${d.d} — ${d.r}</div><div style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.s!=='—'?'🏠 '+d.s:'Terug naar huis'} ${d.dr&&d.dr!=='—'?'· 🚗 '+d.dr:''}</div></div><div style="text-align:right;flex-shrink:0"><div style="font-size:11px;color:var(--dim)">${d.dt}</div>${d.n?'<div style="font-size:8px;margin-top:2px;color:'+(d.n.includes('⚠️')?'var(--amber)':'var(--green)')+'">● tip</div>':''}</div></button>`).join('');
+}
+
+function showDay(num){
+  const d=D.find(x=>x.d===num);
+  $('days-list').classList.add('hidden');
+  $('day-detail').classList.remove('hidden');
+  let html=`<button class="back-btn" onclick="$('days-list').classList.remove('hidden');$('day-detail').classList.add('hidden');window.scrollTo(0,0)">← Alle dagen</button>`;
+  html+=`<div style="background:linear-gradient(135deg,${d.c}40,${d.c}15);border-radius:14px;padding:18px;margin-bottom:12px;border:1px solid ${d.c}55"><span style="font-size:30px">${d.i}</span><h2 style="font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:700;margin:4px 0 2px;color:#e0e8f5">Dag ${d.d} — ${d.r}</h2><div style="font-size:13px;color:var(--accent2)">${d.dt}</div></div>`;
+  if(d.s!=='—'){
+    html+=`<div class="stat-grid"><div class="card"><div class="stat-label">Verblijf</div><div style="font-size:13px;font-weight:600;margin-top:3px">${d.s}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">${d.pr} · ${d.w}</div><div style="margin-top:3px"><span class="pill ${d.pd?'pill-green':'pill-amber'}">${d.pd?'✓ Betaald':'Openstaand'}</span></div></div><div class="card"><div class="stat-label">Onderweg</div><div style="font-size:13px;font-weight:600;margin-top:3px">🚗 ${d.dr||'—'}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">⛽ ${d.fu||'—'}</div>${d.dr&&d.dr!=='—'&&d.dr!=='diverse stops'?`<button onclick="go('live','traffic','https://umferdin.is/en')" style="margin-top:6px;font-size:10px;color:var(--amber);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);border-radius:6px;padding:4px 8px;cursor:pointer;font-family:inherit">🛣️ Check weginfo</button>`:''}</div></div>`;
+  }
+  html+=`<div class="card"><div class="card-title">📋 Dagplanning</div>`;
+  [{l:"Ochtend",c:d.am,e:"🌅"},{l:"Middag",c:d.pm,e:"☀️"},{l:"Avond",c:d.ev,e:"🌙"}].forEach((s,i)=>{
+    html+=`<div class="timeline-slot"><div class="timeline-label"><span style="font-size:13px">${s.e}</span><span>${s.l}</span></div><div class="timeline-content">${s.c}</div></div>`;
+  });
+  if(d.fd&&d.fd!=='—') html+=`<div style="padding-top:8px;border-top:1px solid rgba(100,181,246,0.05)"><span style="font-size:11px;color:var(--dim)">🍽️</span><span style="font-size:12px;color:#90a7c4;margin-left:6px">${d.fd}</span></div>`;
+  html+=`</div>`;
+  if(d.tips.length) {
+    html+=`<div class="card"><div class="card-title">💡 Tips</div>${d.tips.map(t=>`<div class="tip-line">${t}</div>`).join('')}</div>`;
+  }
+  if(d.n) html+=`<div class="note-box ${d.n.includes('⚠️')?'note-amber':'note-green'}">${d.n}</div>`;
+  html+=`<div class="nav-row">${num>1?`<button class="nav-day" onclick="showDay(${num-1});window.scrollTo(0,0)">← Dag ${num-1}</button>`:'<div></div>'}${num<12?`<button class="nav-day" onclick="showDay(${num+1});window.scrollTo(0,0)">Dag ${num+1} →</button>`:'<div></div>'}</div>`;
+  $('day-detail').innerHTML=html;
+  window.scrollTo(0,0);
+}
+
+// ── LIVE ──
+function setLive(panel){
+  ['weather','traffic','apps'].forEach(p=>{
+    $('live-'+p).classList.toggle('hidden',p!==panel);
+  });
+  document.querySelectorAll('#p-live .sub-tab').forEach((b,i)=>{
+    b.classList.toggle('active',['weather','traffic','apps'][i]===panel);
+  });
+}
+
+function renderLive(){
+  // Weather
+  $('live-weather').innerHTML=`<div class="card"><div class="card-title" style="color:var(--cyan)">🌡️ Actueel weer</div>${WX.map(w=>`<div class="row"><span style="font-size:28px">${w.ico}</span><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#e0e8f5">${w.name}</div><div style="font-size:11px;color:var(--muted)">${w.cond} · 💨 ${w.wind}</div></div><div style="font-size:24px;font-weight:800;color:var(--cyan)">${w.t}°</div></div>`).join('')}</div><div class="card"><div class="card-title" style="color:var(--accent2)">📅 Verwachting eind maart / begin april</div><div style="font-size:13px;line-height:1.7;color:var(--text2)"><p style="margin:0 0 8px">Dagtemperaturen <strong style="color:#e0e8f5">0°C tot 5°C</strong>, nacht <strong style="color:#e0e8f5">-5°C tot 0°C</strong>.</p><p style="margin:0 0 8px"><strong style="color:var(--amber)">Wind is de echte vijand</strong> — 15-25 m/s normaal, voelt als -15°C.</p><p style="margin:0 0 8px">Verwacht <strong style="color:#e0e8f5">sneeuwbuien, regen en zon op dezelfde dag</strong>.</p><p style="margin:0">Daglicht: ~13-14 uur. <strong style="color:var(--green)">Noorderlicht kans: GOED</strong></p></div></div><button onclick="go('live','traffic','https://vedur.is')" style="width:100%;padding:14px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.2);border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;color:var(--cyan);font-family:inherit">🌤️ Open Vedur.is →</button>`;
+
+  // Traffic
+  renderTraffic();
+
+  // Apps
+  $('live-apps').innerHTML=`<div class="card"><div class="card-title" style="color:var(--green)">📱 Installeer vóór vertrek</div>${[
+    {n:"SafeTravel.is",d:"Reisplan + waarschuwingen",i:"🛡️"},
+    {n:"Veður (Vedur.is)",d:"IJslands weer + wind",i:"🌤️"},
+    {n:"Aurora Forecast",d:"Noorderlicht KP-index",i:"🌌"},
+    {n:"Parka",d:"Parkeren Reykjavik + parken",i:"🅿️"},
+    {n:"112 Iceland",d:"Noodgevallen + GPS delen",i:"🆘"},
+    {n:"Google Maps (offline!)",d:"Download IJsland kaarten",i:"🗺️"}
+  ].map(a=>`<div class="row"><div style="width:40px;height:40px;border-radius:10px;background:rgba(100,181,246,0.08);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${a.i}</div><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#e0e8f5">${a.n}</div><div style="font-size:11px;color:var(--muted)">${a.d}</div></div></div>`).join('')}</div><div class="card"><div class="card-title" style="color:var(--accent2)">📲 Zo maak je er een app van</div><div style="font-size:13px;line-height:1.8;color:var(--text2)"><p style="margin:0 0 6px"><strong style="color:#e0e8f5">iPhone (Safari):</strong></p><p style="margin:0 0 4px">1. Open dit bestand in Safari</p><p style="margin:0 0 4px">2. Tik op <strong style="color:#e0e8f5">□↑</strong> (deel-icoon)</p><p style="margin:0 0 4px">3. Scroll → <strong style="color:#e0e8f5">"Zet op beginscherm"</strong></p><p style="margin:0 0 12px">4. Klaar! Je hebt nu een app-icoon 🎉</p><p style="margin:0 0 6px"><strong style="color:#e0e8f5">Android (Chrome):</strong></p><p style="margin:0 0 4px">1. Open in Chrome</p><p style="margin:0 0 4px">2. Tik op <strong style="color:#e0e8f5">⋮</strong> (drie puntjes)</p><p style="margin:0">3. <strong style="color:#e0e8f5">"Toevoegen aan startscherm"</strong></p></div></div>`;
+}
+
+function renderTraffic(){
+  let html=`<div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">`;
+  SRCS.forEach(s=>{
+    const act=curSrc===s.url;
+    html+=`<button class="source-btn${act?' active':''}" onclick="curSrc='${s.url}';renderTrafficIframe()" style="${act?`background:${s.col}20;border-color:${s.col}50;color:${s.col}`:''}"><div style="font-size:20px">${s.ico}</div><div style="font-size:11px;font-weight:700;margin-top:2px">${s.name}</div><div style="font-size:9px">${s.desc}</div></button>`;
+  });
+  html+=`</div><div id="iframe-container"></div>`;
+  html+=`<div class="card"><div class="card-title" style="color:var(--amber)">🛣️ Route aandachtspunten</div>${ROADS.map(r=>`<div class="row"><div class="road-dot" style="background:${r.risk==='high'?'var(--red)':r.risk==='med'?'var(--amber)':'var(--green)'}"></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:#e0e8f5">${r.road}</div><div style="font-size:11px;color:var(--muted)">${r.status}</div></div></div>`).join('')}</div>`;
+  $('live-traffic').innerHTML=html;
+  renderTrafficIframe();
+}
+
+function renderTrafficIframe(){
+  const c=$('iframe-container');
+  if(!c) return;
+  if(curSrc){
+    c.innerHTML=`<div class="iframe-wrap"><div class="iframe-bar"><span style="font-size:12px;font-weight:600;color:#e0e8f5">${curSrc.replace('https://','').replace('/en','')}</span><a href="${curSrc}" target="_blank" rel="noopener">Open in browser ↗</a></div><iframe src="${curSrc}" title="Live info" sandbox="allow-scripts allow-same-origin allow-popups"></iframe></div>`;
+  } else {
+    c.innerHTML=`<div style="text-align:center;padding:40px 20px;color:#3a5070"><div style="font-size:36px;margin-bottom:8px">👆</div><div style="font-size:14px">Kies een bron hierboven</div></div>`;
+  }
+  // Update source buttons
+  document.querySelectorAll('#live-traffic .source-btn').forEach(btn=>{
+    const url=btn.getAttribute('onclick').match(/'([^']+)'/)?.[1];
+    if(url===curSrc){btn.classList.add('active')} else {btn.classList.remove('active')}
+  });
+}
+
+// ── COSTS ──
+function renderCosts(){
+  const tot=5740;
+  let bars='';
+  COSTS.forEach(c=>{
+    const pct=(c.amt/tot)*100;
+    bars+=`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;font-weight:500">${c.ico} ${c.item}</span><span style="font-size:13px;font-weight:700;color:var(--accent2)">€${c.amt.toLocaleString()}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><div style="font-size:10px;color:var(--dim);margin-top:2px">${Math.round(pct)}% · €${Math.round(c.amt/4)} pp</div></div>`;
+  });
+  $('costs-bars').innerHTML=`<div class="card-title">💰 Verdeling</div>`+bars;
+
+  let stays='';
+  STAYS.forEach(a=>{
+    stays+=`<div class="row" style="justify-content:space-between"><div><div style="font-size:12px;font-weight:500;color:#e0e8f5">${a.n}</div><div style="font-size:10px;color:var(--dim)">${a.nt} · ${a.w}</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:700;color:var(--accent2)">${a.p}</div><span class="pill ${a.pd?'pill-green':'pill-amber'}">${a.pd?'✓ Betaald':'Open'}</span></div></div>`;
+  });
+  $('costs-stays').innerHTML=`<div class="card-title">🏠 Overnachtingen</div>`+stays;
+}
+
+// ── TIPS ──
+function renderTips(){
+  let html='';
+  // Fuel
+  html+=`<div class="card"><div class="card-title" style="color:var(--amber)">⛽ Tankstrategie</div><div style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:8px">Tank bij halfvol — volgende pomp kan 100km verder zijn. Goedkoopst: <strong style="color:#e0e8f5">Orkan, N1</strong>. Akureyri: <strong style="color:#e0e8f5">OB</strong>.</div><div style="display:flex;flex-wrap:wrap;gap:4px">${["Reykjavik","Hvolsvöllur","Vík","Kirkjubæjarklaustur","Höfn","Akureyri (OB)","Blöndus"].map(s=>`<span class="pill pill-amber">${s}</span>`).join('')}</div></div>`;
+  // Lagoons
+  html+=`<div class="card"><div class="card-title" style="color:var(--cyan)">♨️ Lagoons & hot springs</div>${[
+    {n:"Forest Lagoon (Akureyri)",p:"6.900 ISK (~€46)",note:"Dag 6"},
+    {n:"Reykjadalur Hot Spring",p:"Gratis!",note:"45 min hike"},
+    {n:"Blue Lagoon",p:"12.400–18.000 ISK",note:"Iconisch"},
+    {n:"Sky Lagoon (Reykjavik)",p:"20.000 ISK",note:"Modern"},
+    {n:"Secret Lagoon",p:"4.200 ISK",note:"Oudste"},
+    {n:"Mývatn Nature Baths",p:"7.400 ISK",note:"Rustig"}
+  ].map(l=>`<div class="row" style="justify-content:space-between"><div><div style="font-size:12px;font-weight:500;color:#e0e8f5">${l.n}</div><div style="font-size:10px;color:var(--dim)">${l.note}</div></div><div style="font-size:12px;font-weight:600;color:var(--cyan);flex-shrink:0">${l.p}</div></div>`).join('')}</div>`;
+  // Hacks
+  html+=`<div class="card"><div class="card-title" style="color:var(--green)">🧠 Life hacks</div>${["Duty Free alcohol op Keflavík!","Haar insmeren met conditioner vóór geothermaal bad","Krónan & Bonus = goedkoopste supers","Creditcard met 4-cijferige PIN voor tankstations","Reservebatterijen in binnenzak (warmte)","Google Maps offline downloaden!","Laagjes, laagjes, laagjes — merinowol"].map(h=>`<div class="tip-line">${h}</div>`).join('')}</div>`;
+  // Shopping
+  html+=`<div class="card"><div class="card-title">🛒 Boodschappen</div><div class="grid-2"><div><div style="font-size:11px;color:var(--accent);font-weight:700;margin-bottom:4px">IJsland (Bonus)</div>${["Skyr","Granola","Fruitjes","Arrabiata","Chips"].map(x=>`<div class="list-dot">• ${x}</div>`).join('')}</div><div><div style="font-size:11px;color:var(--accent);font-weight:700;margin-bottom:4px">Van thuis mee</div>${["Oploskoffie","Melkjes","Koeken","Rijst","Wijn","Ravioli","Nutella","Peper/Zout","Kruidenmix","Parmesan"].map(x=>`<div class="list-dot">• ${x}</div>`).join('')}</div></div></div>`;
+  $('tips-content').innerHTML=html;
+}
+
+// ── INIT ──
+renderHome();renderDays();renderLive();renderCosts();renderTips();
+</script>
+</body>
+</html>
