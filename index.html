@@ -109,9 +109,9 @@ body{padding-bottom:72px}
       <div class="stat-box"><div class="stat-label">Valuta</div><div class="stat-value">ISK</div><div class="stat-sub">1000 ISK ≈ €6,70</div></div>
     </div>
     <!-- Weather -->
-    <div class="card"><div class="card-title" style="color:var(--cyan)">🌡️ Weer IJsland — verwachting eind maart</div>
+    <div class="card"><div class="card-title" style="color:var(--cyan)">🌡️ Live weer IJsland <span id="weather-timestamp" style="float:right;font-size:9px;color:#5a7a9e;text-transform:none;letter-spacing:0;font-weight:400">Laden...</span></div>
       <div class="weather-scroll" id="weather-scroll"></div>
-      <div style="font-size:10px;color:#3a5070;margin-top:8px;text-align:center">Maart/april: 0°C tot 5°C · wind is de echte vijand</div>
+      <div style="font-size:10px;color:#3a5070;margin-top:8px;text-align:center">Ververst automatisch bij openen · tik op Live tab voor 5-daagse voorspelling</div>
     </div>
     <!-- Traffic quick links -->
     <div class="card"><div class="card-title" style="color:var(--amber)">⚠️ Verkeers- & weginfo</div>
@@ -185,13 +185,117 @@ const D=[
 {d:12,dt:"Do 9 apr",r:"Home",i:"🏠",c:"#021040",s:"—",pr:"—",w:"—",pd:0,dr:"—",fu:"—",am:"Departure 7h35",pm:"Aankomst BXL 12h55",ev:"Home sweet home",fd:"—",tips:[],n:null}
 ];
 
-const WX=[
-{name:"Reykjavik",t:0,cond:"Bewolkt",wind:"10-15 m/s",ico:"☁️"},
-{name:"Vík",t:2,cond:"Bewolkt",wind:"8-12 m/s",ico:"☁️"},
-{name:"Akureyri",t:-3,cond:"Lichte sneeuw",wind:"5-10 m/s",ico:"🌨️"},
-{name:"Höfn",t:1,cond:"Wisselvallig",wind:"12-18 m/s",ico:"🌬️"},
-{name:"Snæfellsnes",t:-1,cond:"Wisselvallig",wind:"8-15 m/s",ico:"🌤️"}
+// Live weather locations — data wordt opgehaald via Open-Meteo API
+const WX_LOCATIONS=[
+  {name:"Reykjavik",lat:64.15,lon:-21.94},
+  {name:"Vík",lat:63.42,lon:-19.01},
+  {name:"Akureyri",lat:65.68,lon:-18.09},
+  {name:"Höfn",lat:64.25,lon:-15.21},
+  {name:"Snæfellsnes",lat:64.74,lon:-23.78}
 ];
+let WX=WX_LOCATIONS.map(l=>({name:l.name,t:'—',cond:"Laden...",wind:"—",ico:"⏳",feels:'—',hum:'—',forecast:[]}));
+let wxLastUpdate=null;
+
+function wxIcon(code,isDay){
+  if(code<=1) return isDay?"☀️":"🌙";
+  if(code<=3) return "⛅";
+  if(code>=51&&code<=67) return "🌧️";
+  if(code>=71&&code<=77) return "🌨️";
+  if(code>=80&&code<=82) return "🌦️";
+  if(code>=85) return "🌨️";
+  if(code>=95) return "⛈️";
+  return "☁️";
+}
+function wxText(code){
+  if(code===0) return "Helder";
+  if(code<=3) return "Licht bewolkt";
+  if(code===45||code===48) return "Mist";
+  if(code>=51&&code<=55) return "Motregen";
+  if(code>=56&&code<=57) return "IJzel";
+  if(code>=61&&code<=65) return "Regen";
+  if(code>=66&&code<=67) return "IJsregen";
+  if(code>=71&&code<=75) return "Sneeuw";
+  if(code===77) return "Sneeuwkorrels";
+  if(code>=80&&code<=82) return "Regenbuien";
+  if(code>=85&&code<=86) return "Sneeuwbuien";
+  if(code>=95) return "Onweer";
+  return "Bewolkt";
+}
+
+async function fetchWeather(){
+  try{
+    const lats=WX_LOCATIONS.map(l=>l.lat).join(',');
+    const lons=WX_LOCATIONS.map(l=>l.lon).join(',');
+    const promises=WX_LOCATIONS.map(async(loc,i)=>{
+      const url=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max&timezone=Atlantic/Reykjavik&forecast_days=5`;
+      const res=await fetch(url);
+      const data=await res.json();
+      const c=data.current;
+      const d=data.daily;
+      const forecast=d.time.map((t,j)=>({
+        date:t,
+        day:['Zo','Ma','Di','Wo','Do','Vr','Za'][new Date(t).getDay()],
+        hi:Math.round(d.temperature_2m_max[j]),
+        lo:Math.round(d.temperature_2m_min[j]),
+        wind:Math.round(d.wind_speed_10m_max[j]),
+        ico:wxIcon(d.weather_code[j],true),
+        cond:wxText(d.weather_code[j])
+      }));
+      return {
+        name:loc.name,
+        t:Math.round(c.temperature_2m),
+        feels:Math.round(c.apparent_temperature),
+        cond:wxText(c.weather_code),
+        wind:Math.round(c.wind_speed_10m)+" km/u",
+        hum:c.relative_humidity_2m+"%",
+        ico:wxIcon(c.weather_code,c.is_day===1),
+        forecast
+      };
+    });
+    WX=await Promise.all(promises);
+    wxLastUpdate=new Date();
+    renderWeatherWidgets();
+  }catch(e){
+    console.error('Weather fetch failed:',e);
+    WX=WX_LOCATIONS.map(l=>({name:l.name,t:'?',cond:"Geen verbinding",wind:"—",ico:"⚠️",feels:'—',hum:'—',forecast:[]}));
+    renderWeatherWidgets();
+  }
+}
+
+function renderWeatherWidgets(){
+  const ts=wxLastUpdate?`Bijgewerkt ${wxLastUpdate.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})}`:'Laden...';
+
+  // Home weather scroll
+  const ws=$('weather-scroll');
+  if(ws) ws.innerHTML=WX.map(w=>`<div class="weather-card"><div style="font-size:22px">${w.ico}</div><div style="font-size:12px;font-weight:600;color:#e0e8f5;margin-top:2px">${w.name}</div><div style="font-size:20px;font-weight:800;color:var(--cyan)">${w.t}°C</div><div style="font-size:10px;color:var(--muted)">${w.cond}</div><div style="font-size:9px;color:var(--dim)">💨 ${w.wind}</div></div>`).join('');
+
+  const wts=$('weather-timestamp');
+  if(wts) wts.textContent=ts;
+
+  // Live weather tab
+  const lw=$('live-weather');
+  if(lw){
+    let html=`<div class="card"><div class="card-title" style="color:var(--cyan)">🌡️ Live weer IJsland <span style="float:right;font-size:9px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400">${ts} · <a href="#" onclick="fetchWeather();return false" style="color:var(--accent);text-decoration:none">↻ ververs</a></span></div>`;
+    html+=WX.map(w=>{
+      let row=`<div style="padding:12px 0;border-bottom:1px solid rgba(100,181,246,0.05)"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px">${w.ico}</span><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#e0e8f5">${w.name}</div><div style="font-size:11px;color:var(--muted)">${w.cond} · 💨 ${w.wind} · 💧 ${w.hum}</div></div><div style="text-align:right"><div style="font-size:24px;font-weight:800;color:var(--cyan)">${w.t}°</div><div style="font-size:10px;color:var(--muted)">voelt als ${w.feels}°</div></div></div>`;
+      // 5-day forecast
+      if(w.forecast&&w.forecast.length){
+        row+=`<div style="display:flex;gap:4px;margin-top:8px;padding-left:40px">`;
+        w.forecast.forEach(f=>{
+          row+=`<div style="flex:1;text-align:center;background:rgba(56,189,248,0.04);border-radius:8px;padding:6px 2px"><div style="font-size:10px;color:var(--muted)">${f.day}</div><div style="font-size:14px">${f.ico}</div><div style="font-size:11px;font-weight:700;color:#e0e8f5">${f.hi}°</div><div style="font-size:10px;color:var(--dim)">${f.lo}°</div><div style="font-size:8px;color:var(--dim)">💨${f.wind}</div></div>`;
+        });
+        row+=`</div>`;
+      }
+      row+=`</div>`;
+      return row;
+    }).join('');
+    html+=`</div>`;
+
+    html+=`<div class="card"><div class="card-title" style="color:var(--accent2)">📅 Verwachting eind maart / begin april</div><div style="font-size:13px;line-height:1.7;color:var(--text2)"><p style="margin:0 0 8px">Dagtemperaturen <strong style="color:#e0e8f5">0°C tot 5°C</strong>, nacht <strong style="color:#e0e8f5">-5°C tot 0°C</strong>.</p><p style="margin:0 0 8px"><strong style="color:var(--amber)">Wind is de echte vijand</strong> — 15-25 m/s normaal, voelt als -15°C.</p><p style="margin:0 0 8px">Verwacht <strong style="color:#e0e8f5">sneeuwbuien, regen en zon op dezelfde dag</strong>.</p><p style="margin:0">Daglicht: ~13-14 uur. <strong style="color:var(--green)">Noorderlicht kans: GOED</strong></p></div></div>`;
+    html+=`<button onclick="go('live','traffic','https://vedur.is')" style="width:100%;padding:14px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.2);border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;color:var(--cyan);font-family:inherit">🌤️ Open Vedur.is →</button>`;
+    lw.innerHTML=html;
+  }
+}
 
 const COSTS=[
 {item:"Vliegtuig",amt:1585,ico:"✈️"},
@@ -245,9 +349,8 @@ function go(tab, subTab, src){
 
 // ── RENDER HOME ──
 function renderHome(){
-  // Weather
-  const ws=$('weather-scroll');
-  ws.innerHTML=WX.map(w=>`<div class="weather-card"><div style="font-size:22px">${w.ico}</div><div style="font-size:12px;font-weight:600;color:#e0e8f5;margin-top:2px">${w.name}</div><div style="font-size:20px;font-weight:800;color:var(--cyan)">${w.t}°C</div><div style="font-size:10px;color:var(--muted)">${w.cond}</div><div style="font-size:9px;color:var(--dim)">💨 ${w.wind}</div></div>`).join('');
+  // Weather is handled by fetchWeather -> renderWeatherWidgets
+  renderWeatherWidgets();
 
   // Traffic links
   $('traffic-links').innerHTML=SRCS.map(s=>`<button onclick="go('live','traffic','${s.url}')" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin-bottom:6px;background:var(--card);border:1px solid ${s.col}30;border-radius:10px;cursor:pointer;text-align:left;font-family:inherit;color:inherit"><div style="width:36px;height:36px;border-radius:8px;background:${s.col}18;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${s.ico}</div><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#e0e8f5">${s.name}</div><div style="font-size:11px;color:var(--muted)">${s.desc}</div></div><div style="color:${s.col};font-size:18px">→</div></button>`).join('');
@@ -296,8 +399,8 @@ function setLive(panel){
 }
 
 function renderLive(){
-  // Weather
-  $('live-weather').innerHTML=`<div class="card"><div class="card-title" style="color:var(--cyan)">🌡️ Actueel weer</div>${WX.map(w=>`<div class="row"><span style="font-size:28px">${w.ico}</span><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#e0e8f5">${w.name}</div><div style="font-size:11px;color:var(--muted)">${w.cond} · 💨 ${w.wind}</div></div><div style="font-size:24px;font-weight:800;color:var(--cyan)">${w.t}°</div></div>`).join('')}</div><div class="card"><div class="card-title" style="color:var(--accent2)">📅 Verwachting eind maart / begin april</div><div style="font-size:13px;line-height:1.7;color:var(--text2)"><p style="margin:0 0 8px">Dagtemperaturen <strong style="color:#e0e8f5">0°C tot 5°C</strong>, nacht <strong style="color:#e0e8f5">-5°C tot 0°C</strong>.</p><p style="margin:0 0 8px"><strong style="color:var(--amber)">Wind is de echte vijand</strong> — 15-25 m/s normaal, voelt als -15°C.</p><p style="margin:0 0 8px">Verwacht <strong style="color:#e0e8f5">sneeuwbuien, regen en zon op dezelfde dag</strong>.</p><p style="margin:0">Daglicht: ~13-14 uur. <strong style="color:var(--green)">Noorderlicht kans: GOED</strong></p></div></div><button onclick="go('live','traffic','https://vedur.is')" style="width:100%;padding:14px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.2);border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;color:var(--cyan);font-family:inherit">🌤️ Open Vedur.is →</button>`;
+  // Weather is handled by renderWeatherWidgets
+  renderWeatherWidgets();
 
   // Traffic
   renderTraffic();
@@ -380,6 +483,10 @@ function renderTips(){
 
 // ── INIT ──
 renderHome();renderDays();renderLive();renderCosts();renderTips();
+// Fetch live weather on load
+fetchWeather();
+// Auto-refresh weather every 30 minutes
+setInterval(fetchWeather, 30*60*1000);
 </script>
 </body>
 </html>
